@@ -15,7 +15,7 @@ SCHEMA_FILE = Path(__file__).resolve().parent / "schema.sql"
 def _ensure_password_loaded():
     """Ensure DB_PASSWORD is available via .env/environment, or prompt the user safely."""
     load_env_file()
-    if not os.environ.get("DB_PASSWORD"):
+    if not os.environ.get("DB_PASSWORD") and not os.environ.get("MYSQLPASSWORD"):
         os.environ["DB_PASSWORD"] = getpass("Enter your MySQL password for user 'root' (or configured DB_USER): ")
 
 

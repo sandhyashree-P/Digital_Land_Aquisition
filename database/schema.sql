@@ -1,11 +1,7 @@
 -- Digital Land Acquisition and Compensation Management System
 -- MySQL Database Schema
 
-CREATE DATABASE IF NOT EXISTS digital_land_acquisition
-    CHARACTER SET utf8mb4
-    COLLATE utf8mb4_unicode_ci;
-
-USE digital_land_acquisition;
+USE railway;
 
 -- 1. Users Table (Administrator, Government Official, Property Owner)
 CREATE TABLE IF NOT EXISTS users (

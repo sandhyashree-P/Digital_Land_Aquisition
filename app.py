@@ -75,9 +75,11 @@ def login():
             flash("Username and password are required.", "error")
             return render_template("login.html", selected_role=selected_role, username=username)
 
-        conn = get_db_connection()
-        cursor = conn.cursor(dictionary=True)
+        conn = None
+        cursor = None
         try:
+            conn = get_db_connection()
+            cursor = conn.cursor(dictionary=True)
             cursor.execute(
                 """
                 SELECT id, full_name, username, password_hash, role, is_active
@@ -87,9 +89,15 @@ def login():
                 (username,),
             )
             user = cursor.fetchone()
+        except mysql.connector.Error:
+            app.logger.exception("Database error while authenticating user")
+            flash("Sign-in is temporarily unavailable because the database could not be reached.", "error")
+            return render_template("login.html", selected_role=selected_role, username=username)
         finally:
-            cursor.close()
-            conn.close()
+            if cursor is not None:
+                cursor.close()
+            if conn is not None:
+                conn.close()
 
         if not user or not check_password_hash(user["password_hash"], password):
             flash("Invalid username or password.", "error")

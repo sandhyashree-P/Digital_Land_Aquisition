@@ -158,6 +158,17 @@ Digital_Land_Acquisition/
    ```
    Open your browser to `http://127.0.0.1:5000/`.
 
+## Railway Deployment
+
+For a Railway deployment using its MySQL service:
+
+1. Add a MySQL service to the Railway project and make its variables available to the web service. The app accepts Railway's `MYSQLHOST`, `MYSQLPORT`, `MYSQLUSER`, `MYSQLPASSWORD`, and `MYSQLDATABASE` variables. If you use `DB_HOST`, `DB_PORT`, `DB_USER`, `DB_PASSWORD`, or `DB_NAME` instead, those take precedence.
+2. Set `FLASK_SECRET_KEY` in the web service to a long, random value.
+3. Initialize the schema and sample accounts once against that same database by running `python -m database.init_db` from the web service environment (or from another environment configured to connect to the Railway database). The web app does not initialize or seed the database automatically.
+4. Sign in with an account present in that database. The sample accounts below are created by the initialization command only when the `users` table is empty; if users already exist, use those credentials instead.
+
+Do not use the documented sample passwords for a public production deployment; create secure accounts and change default credentials.
+
 ---
 
 ## Fictional Sample Accounts (For Testing)

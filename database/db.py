@@ -27,13 +27,17 @@ def get_db_config(use_database=True):
     """Return MySQL connection parameters from environment variables."""
     load_env_file()
     config = {
-        "host": os.environ.get("DB_HOST", "localhost"),
-        "port": int(os.environ.get("DB_PORT", "3306")),
-        "user": os.environ.get("DB_USER", "root"),
-        "password": os.environ.get("DB_PASSWORD", ""),
+        "host": os.environ.get("DB_HOST") or os.environ.get("MYSQLHOST") or "localhost",
+        "port": int(os.environ.get("DB_PORT") or os.environ.get("MYSQLPORT") or "3306"),
+        "user": os.environ.get("DB_USER") or os.environ.get("MYSQLUSER") or "root",
+        "password": os.environ.get("DB_PASSWORD") or os.environ.get("MYSQLPASSWORD") or "",
     }
     if use_database:
-        config["database"] = os.environ.get("DB_NAME", "digital_land_acquisition")
+        config["database"] = (
+            os.environ.get("DB_NAME")
+            or os.environ.get("MYSQLDATABASE")
+            or "digital_land_acquisition"
+        )
     return config
 
 
