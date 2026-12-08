@@ -1,0 +1,34 @@
+{% extends "base.html" %}
+
+{% block title %}Select Land Parcel for Compensation - Digital Land Acquisition System{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <h1>Select Land Parcel</h1>
+    <p>Choose a land record to enter or update estimated and approved compensation.</p>
+</div>
+
+<div class="container auth-container">
+    <h2>Choose Land Record</h2>
+
+    <form method="POST">
+        <div class="form-group">
+            <label for="land_record_id">Land Record</label>
+            <select id="land_record_id" name="land_record_id" required>
+                <option value="">-- Select Land Parcel --</option>
+                {% for l in lands %}
+                    <option value="{{ l.id }}">
+                        {{ l.survey_number }} - {{ l.owner_name }} ({{ l.project_name }})
+                        {% if l.compensation_id %}[Update Existing]{% else %}[New Assessment]{% endif %}
+                    </option>
+                {% endfor %}
+            </select>
+        </div>
+
+        <div class="action-row">
+            <button type="submit">Continue</button>
+            <a href="{{ url_for('compensation.list_compensation') }}" class="btn btn-secondary">Cancel</a>
+        </div>
+    </form>
+</div>
+{% endblock %}

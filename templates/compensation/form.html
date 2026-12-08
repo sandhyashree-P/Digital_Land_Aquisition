@@ -1,0 +1,61 @@
+{% extends "base.html" %}
+
+{% block title %}Manage Compensation {{ land.survey_number }} - Digital Land Acquisition System{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <h1>{{ 'Edit Compensation Assessment' if is_edit else 'Record Compensation Assessment' }}</h1>
+    <p>Survey No: {{ land.survey_number }} &mdash; {{ land.project_name }} (Owner: {{ land.owner_name }})</p>
+</div>
+
+<div class="container auth-container">
+    <h2>Compensation Details</h2>
+
+    <form method="POST">
+        <div class="form-group">
+            <label for="estimated_amount">Estimated Compensation Amount</label>
+            <input type="number"
+                   id="estimated_amount"
+                   name="estimated_amount"
+                   step="0.01"
+                   min="0.01"
+                   value="{{ comp.get('estimated_amount', '') }}"
+                   placeholder="e.g., 1500000.00"
+                   required>
+        </div>
+
+        <div class="form-group">
+            <label for="approved_amount">Approved Compensation Amount (Optional until approved)</label>
+            <input type="number"
+                   id="approved_amount"
+                   name="approved_amount"
+                   step="0.01"
+                   min="0"
+                   value="{{ comp.get('approved_amount', '') }}"
+                   placeholder="Leave blank if pending final approval">
+        </div>
+
+        <div class="form-group">
+            <label for="assessment_date">Assessment Date</label>
+            <input type="date"
+                   id="assessment_date"
+                   name="assessment_date"
+                   value="{{ comp.get('assessment_date', '') }}"
+                   required>
+        </div>
+
+        <div class="form-group">
+            <label for="remarks">Assessment Remarks</label>
+            <textarea id="remarks"
+                      name="remarks"
+                      rows="4"
+                      placeholder="Enter valuation notes, solatium, or approval remarks...">{{ comp.get('remarks', '') }}</textarea>
+        </div>
+
+        <div class="action-row">
+            <button type="submit">{{ 'Update Compensation' if is_edit else 'Save Compensation' }}</button>
+            <a href="{{ url_for('lands.view_land', land_id=land.id) }}" class="btn btn-secondary">Cancel</a>
+        </div>
+    </form>
+</div>
+{% endblock %}

@@ -1,0 +1,19 @@
+{% extends "base.html" %}
+
+{% block title %}Access Denied (403) - Digital Land Acquisition System{% endblock %}
+
+{% block content %}
+<div class="container auth-container" style="text-align: center;">
+    <h2>403 - Access Denied</h2>
+    <p style="margin-bottom: 16px;">
+        You do not have permission to access this page with your current role
+        (<strong>{{ role_labels.get(session.get('role'), session.get('role')) }}</strong>).
+    </p>
+    {% if required_roles %}
+        <p class="form-hint" style="margin-bottom: 18px;">
+            Required role(s): {{ required_roles | join(', ') }}
+        </p>
+    {% endif %}
+    <a href="{{ url_for('dashboard') }}" class="btn">Return to My Dashboard</a>
+</div>
+{% endblock %}

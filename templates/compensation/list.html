@@ -1,0 +1,96 @@
+{% extends "base.html" %}
+
+{% block title %}Compensation Records - Digital Land Acquisition System{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <h1>Compensation Management</h1>
+    <p>
+        {% if session.get('role') == 'owner' %}
+            View estimated and approved compensation details for your land parcels.
+        {% else %}
+            Monitor and manage estimated and approved land acquisition compensation records.
+        {% endif %}
+    </p>
+</div>
+
+<div class="container">
+    <div class="toolbar">
+        <h2 style="margin-bottom: 0;">Compensation Assessments</h2>
+        {% if session.get('role') == 'official' %}
+            <a href="{{ url_for('compensation.select_land_for_compensation') }}" class="btn">+ Record / Update Compensation</a>
+        {% endif %}
+    </div>
+
+    <div class="dashboard-cards">
+        <div class="card card-light">
+            <h3>Records Shown</h3>
+            <div class="stat-number">{{ records|length }}</div>
+        </div>
+        <div class="card card-light">
+            <h3>Total Estimated</h3>
+            <div class="stat-number">{{ "%.2f"|format(total_estimated) }}</div>
+        </div>
+        <div class="card card-light">
+            <h3>Total Approved</h3>
+            <div class="stat-number">{{ "%.2f"|format(total_approved) }}</div>
+        </div>
+    </div>
+
+    <form method="GET" action="{{ url_for('compensation.list_compensation') }}" class="search-form">
+        <input type="text" name="q" value="{{ search }}" placeholder="Search survey no., owner, or project...">
+        <button type="submit">Search</button>
+        {% if search %}
+            <a href="{{ url_for('compensation.list_compensation') }}" class="btn btn-secondary">Clear</a>
+        {% endif %}
+    </form>
+
+    <div class="table-responsive">
+        <table>
+            <thead>
+                <tr>
+                    <th>Survey No.</th>
+                    <th>Project</th>
+                    <th>Owner</th>
+                    <th>Estimated</th>
+                    <th>Approved</th>
+                    <th>Assessment Date</th>
+                    <th>Assessed By</th>
+                    <th>Remarks</th>
+                    <th>Actions</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for r in records %}
+                <tr>
+                    <td><strong>{{ r.survey_number }}</strong></td>
+                    <td>{{ r.project_name }}</td>
+                    <td>{{ r.owner_name }}</td>
+                    <td>{{ r.estimated_amount }}</td>
+                    <td>{{ r.approved_amount if r.approved_amount is not none else 'Pending Approval' }}</td>
+                    <td>{{ r.assessment_date }}</td>
+                    <td>{{ r.assessed_by_name or '-' }}</td>
+                    <td>{{ r.remarks or '-' }}</td>
+                    <td>
+                        <div style="display: flex; gap: 6px; flex-wrap: wrap;">
+                            <a href="{{ url_for('lands.view_land', land_id=r.land_record_id) }}" class="btn btn-sm">View Case</a>
+                            {% if session.get('role') == 'official' %}
+                                <a href="{{ url_for('compensation.manage_compensation', land_id=r.land_record_id) }}" class="btn btn-secondary btn-sm">Edit</a>
+                            {% endif %}
+                        </div>
+                    </td>
+                </tr>
+                {% else %}
+                <tr>
+                    <td colspan="9">No compensation records found.</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+
+    <div class="action-row">
+        <a href="{{ url_for('dashboard') }}" class="btn btn-secondary">Back to Dashboard</a>
+    </div>
+</div>
+{% endblock %}

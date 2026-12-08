@@ -1,0 +1,74 @@
+{% extends "base.html" %}
+
+{% block title %}User Guide - Digital Land Acquisition System{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <h1>Portal User Guide</h1>
+    <p>Step-by-step instructions for Administrators, Government Officials, and Property Owners.</p>
+</div>
+
+<div class="container">
+    <h2>4-Stage Land Acquisition Workflow</h2>
+    <div class="stage-stepper">
+        <div class="stage-step current">1. Notification</div>
+        <div class="stage-step current">2. Verification</div>
+        <div class="stage-step current">3. Assessment</div>
+        <div class="stage-step current">4. Compensation</div>
+    </div>
+    <p>
+        Every land parcel registered in an acquisition project progresses through these four tracked stages.
+        All stage updates are recorded in the Case Status History with the date, time, remarks, and updating official.
+    </p>
+</div>
+
+<div class="container">
+    <h2>Role Responsibilities &amp; How to Use the Portal</h2>
+    <div class="features-grid">
+        <div class="feature-box">
+            <h3>1. Property Owner</h3>
+            <ul style="padding-left: 18px; margin-top: 8px;">
+                <li>Register an account via <strong>Owner Register</strong> or log in with your credentials.</li>
+                <li>View your assigned land acquisition records and linked public projects.</li>
+                <li>Track verification status (<em>Pending</em>, <em>Verified</em>, <em>Rejected</em>) and case stage history.</li>
+                <li>View estimated and approved compensation amounts once assessed.</li>
+                <li>Submit objections on your parcels and track official responses.</li>
+            </ul>
+        </div>
+
+        <div class="feature-box">
+            <h3>2. Government Official</h3>
+            <ul style="padding-left: 18px; margin-top: 8px;">
+                <li>Create and manage public acquisition projects under <strong>Projects</strong>.</li>
+                <li>Add, edit, search, filter, and delete land &amp; owner records under <strong>Land Records</strong>.</li>
+                <li>Review land parcels and set verification status with field remarks.</li>
+                <li>Update case progression stages with audit remarks under <strong>Case Progress</strong>.</li>
+                <li>Record estimated and approved compensation and respond to owner objections.</li>
+            </ul>
+        </div>
+
+        <div class="feature-box">
+            <h3>3. Administrator</h3>
+            <ul style="padding-left: 18px; margin-top: 8px;">
+                <li>Monitor system-wide statistics and recent case updates on the <strong>Admin Dashboard</strong>.</li>
+                <li>Create new Government Official, Administrator, or Property Owner accounts under <strong>Manage Users</strong>.</li>
+                <li>Activate or deactivate user accounts as needed.</li>
+                <li>Review all acquisition projects, land records, compensation records, and objections.</li>
+            </ul>
+        </div>
+    </div>
+</div>
+
+<div class="container">
+    <h2>Quick Actions</h2>
+    <div class="action-row">
+        {% if session.get('user_id') %}
+            <a href="{{ url_for('dashboard') }}" class="btn">Go to My Dashboard</a>
+            <a href="{{ url_for('lands.list_lands') }}" class="btn btn-secondary">Browse Land Records</a>
+        {% else %}
+            <a href="{{ url_for('login') }}" class="btn">Login to Portal</a>
+            <a href="{{ url_for('register') }}" class="btn btn-secondary">Property Owner Registration</a>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}

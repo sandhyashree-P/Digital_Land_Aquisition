@@ -1,0 +1,78 @@
+{% extends "base.html" %}
+
+{% block title %}Manage Users - Digital Land Acquisition System{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <h1>User &amp; Official Management</h1>
+    <p>Create government official accounts and manage portal user access.</p>
+</div>
+
+<div class="container">
+    <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 12px;">
+        <h2 style="margin-bottom: 0;">Registered Users</h2>
+        <a href="{{ url_for('admin_add_user') }}" class="btn">+ Add User / Official</a>
+    </div>
+
+    <div class="table-responsive">
+        <table>
+            <thead>
+                <tr>
+                    <th>ID</th>
+                    <th>Full Name</th>
+                    <th>Username</th>
+                    <th>Email</th>
+                    <th>Phone</th>
+                    <th>Role</th>
+                    <th>Status</th>
+                    <th>Action</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for u in users %}
+                <tr>
+                    <td>{{ u.id }}</td>
+                    <td>{{ u.full_name }}</td>
+                    <td>{{ u.username }}</td>
+                    <td>{{ u.email }}</td>
+                    <td>{{ u.phone or '-' }}</td>
+                    <td>
+                        <span class="badge badge-{{ u.role }}">
+                            {{ role_labels.get(u.role, u.role) }}
+                        </span>
+                    </td>
+                    <td>
+                        {% if u.is_active %}
+                            <span class="badge badge-active">Active</span>
+                        {% else %}
+                            <span class="badge badge-inactive">Inactive</span>
+                        {% endif %}
+                    </td>
+                    <td>
+                        {% if u.id != session.get('user_id') %}
+                            <form method="POST" action="{{ url_for('admin_toggle_user', user_id=u.id) }}" style="display:inline;">
+                                {% if u.is_active %}
+                                    <button type="submit" class="btn btn-danger btn-sm">Deactivate</button>
+                                {% else %}
+                                    <button type="submit" class="btn btn-success btn-sm">Activate</button>
+                                {% endif %}
+                            </form>
+                        {% else %}
+                            <span class="form-hint">Current User</span>
+                        {% endif %}
+                    </td>
+                </tr>
+                {% else %}
+                <tr>
+                    <td colspan="8">No users found.</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+
+    <div class="action-row">
+        <a href="{{ url_for('admin_dashboard') }}" class="btn btn-secondary">Back to Dashboard</a>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,39 @@
+<div class="container">
+    <h2>Recent Case Updates</h2>
+    <div class="table-responsive">
+        <table>
+            <thead>
+                <tr>
+                    <th>Date &amp; Time</th>
+                    <th>Survey No.</th>
+                    <th>Project</th>
+                    <th>Previous Stage</th>
+                    <th>New Stage</th>
+                    <th>Updated By</th>
+                    <th>Remarks</th>
+                    <th>Action</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for u in recent_updates %}
+                <tr>
+                    <td>{{ u.changed_at }}</td>
+                    <td><strong>{{ u.survey_number }}</strong></td>
+                    <td>{{ u.project_name }}</td>
+                    <td>{{ u.previous_status or '-' }}</td>
+                    <td><strong>{{ u.new_status }}</strong></td>
+                    <td>{{ u.updated_by_name or '-' }}</td>
+                    <td>{{ u.remarks or '-' }}</td>
+                    <td>
+                        <a href="{{ url_for('lands.view_land', land_id=u.land_record_id) }}" class="btn btn-sm">View Case</a>
+                    </td>
+                </tr>
+                {% else %}
+                <tr>
+                    <td colspan="8">No recent case updates found.</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>

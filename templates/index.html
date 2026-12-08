@@ -1,0 +1,46 @@
+{% extends "base.html" %}
+
+{% block title %}Home - Digital Land Acquisition System{% endblock %}
+
+{% block content %}
+<section class="hero">
+    <h1>Digital Land Acquisition &amp; Compensation Management System</h1>
+    <p>
+        A centralized government portal for managing public infrastructure land acquisition projects,
+        landowner records, field verification, compensation assessments, objections, and case progress.
+    </p>
+    <div class="hero-actions">
+        {% if session.get('user_id') %}
+            <a href="{{ url_for('dashboard') }}" class="btn btn-light">Go to Dashboard</a>
+            <a href="{{ url_for('records') }}" class="btn btn-secondary">View Land Records</a>
+        {% else %}
+            <a href="{{ url_for('login') }}" class="btn btn-light">Login to Portal</a>
+            <a href="{{ url_for('register') }}" class="btn btn-secondary">Property Owner Registration</a>
+        {% endif %}
+    </div>
+</section>
+
+<section class="container">
+    <h2>About the Platform</h2>
+    <p>
+        This system digitizes the end-to-end acquisition of private land for public projects such as
+        roads, railways, and civic infrastructure. It maintains transparent tracking from initial
+        notification through verification, valuation assessment, and final compensation.
+    </p>
+
+    <div class="features-grid">
+        <div class="feature-box">
+            <h3>Role-Based Portal</h3>
+            <p>Dedicated dashboards and strict access controls for Administrators, Government Officials, and Property Owners.</p>
+        </div>
+        <div class="feature-box">
+            <h3>Verification &amp; Case Tracking</h3>
+            <p>Track every land parcel through Notification, Verification, Assessment, and Compensation with audit history.</p>
+        </div>
+        <div class="feature-box">
+            <h3>Compensation &amp; Objections</h3>
+            <p>Manage estimated and approved compensation amounts while allowing property owners to submit and track objections.</p>
+        </div>
+    </div>
+</section>
+{% endblock %}

@@ -1,0 +1,80 @@
+{% extends "base.html" %}
+
+{% block title %}Case Status Tracking - Digital Land Acquisition System{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <h1>Acquisition Case Status Tracking</h1>
+    <p>Monitor case progression across Notification, Verification, Assessment, and Compensation stages.</p>
+</div>
+
+<div class="container">
+    <h2>Case Progress Overview</h2>
+
+    <form method="GET" action="{{ url_for('cases.list_cases') }}" class="search-form">
+        <input type="text" name="q" value="{{ search }}" placeholder="Search survey no., owner, or project...">
+        <select name="stage">
+            <option value="">All Stages</option>
+            {% for s in stages %}
+                <option value="{{ s }}" {% if stage_filter == s %}selected{% endif %}>{{ s }}</option>
+            {% endfor %}
+        </select>
+        <button type="submit">Filter</button>
+        {% if search or stage_filter %}
+            <a href="{{ url_for('cases.list_cases') }}" class="btn btn-secondary">Reset</a>
+        {% endif %}
+    </form>
+
+    <div class="table-responsive">
+        <table>
+            <thead>
+                <tr>
+                    <th>Land ID</th>
+                    <th>Survey No.</th>
+                    <th>Project</th>
+                    <th>Owner</th>
+                    <th>Location</th>
+                    <th>Verification</th>
+                    <th>Current Stage</th>
+                    <th>Last Updated</th>
+                    <th>Actions</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for c in cases %}
+                <tr>
+                    <td>{{ c.id }}</td>
+                    <td><strong>{{ c.survey_number }}</strong></td>
+                    <td>{{ c.project_name }}</td>
+                    <td>{{ c.owner_name }}</td>
+                    <td>{{ c.village }}, {{ c.district }}</td>
+                    <td>
+                        <span class="badge badge-{{ c.verification_status|lower }}">
+                            {{ c.verification_status }}
+                        </span>
+                    </td>
+                    <td><strong>{{ c.case_status }}</strong></td>
+                    <td>{{ c.updated_at }}</td>
+                    <td>
+                        <div style="display: flex; gap: 6px; flex-wrap: wrap;">
+                            <a href="{{ url_for('lands.view_land', land_id=c.id) }}" class="btn btn-sm">View History</a>
+                            {% if session.get('role') == 'official' %}
+                                <a href="{{ url_for('cases.update_case_status', land_id=c.id) }}" class="btn btn-secondary btn-sm">Update Stage</a>
+                            {% endif %}
+                        </div>
+                    </td>
+                </tr>
+                {% else %}
+                <tr>
+                    <td colspan="9">No matching cases found.</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+
+    <div class="action-row">
+        <a href="{{ url_for('dashboard') }}" class="btn btn-secondary">Back to Dashboard</a>
+    </div>
+</div>
+{% endblock %}

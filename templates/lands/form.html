@@ -1,0 +1,92 @@
+{% extends "base.html" %}
+
+{% block title %}{{ 'Edit Land Record' if mode == 'edit' else 'Add Land Record' }} - Digital Land Acquisition System{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <h1>{{ 'Edit Land & Owner Record' if mode == 'edit' else 'Add New Land & Owner Record' }}</h1>
+    <p>Enter survey details, location hierarchy, property owner information, and related acquisition project.</p>
+</div>
+
+<div class="container">
+    <h2>Land Parcel &amp; Owner Details</h2>
+
+    <form method="POST">
+        <div class="form-grid">
+            <div class="form-group">
+                <label for="project_id">Related Acquisition Project</label>
+                <select id="project_id" name="project_id" required>
+                    <option value="">-- Select Project --</option>
+                    {% for p in projects %}
+                        <option value="{{ p.id }}" {% if land.get('project_id')|string == p.id|string %}selected{% endif %}>
+                            {{ p.project_name }} ({{ p.location }})
+                        </option>
+                    {% endfor %}
+                </select>
+            </div>
+
+            <div class="form-group">
+                <label for="survey_number">Survey Number</label>
+                <input type="text" id="survey_number" name="survey_number" value="{{ land.get('survey_number', '') }}" placeholder="e.g., SY-405/A" required>
+            </div>
+
+            <div class="form-group">
+                <label for="land_area">Land Area</label>
+                <input type="number" id="land_area" name="land_area" step="0.01" min="0.01" value="{{ land.get('land_area', '') }}" placeholder="e.g., 1.50" required>
+            </div>
+
+            <div class="form-group">
+                <label for="area_unit">Area Unit</label>
+                <select id="area_unit" name="area_unit" required>
+                    {% for unit in area_units %}
+                        <option value="{{ unit }}" {% if land.get('area_unit') == unit %}selected{% endif %}>{{ unit }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+
+            <div class="form-group">
+                <label for="village">Village</label>
+                <input type="text" id="village" name="village" value="{{ land.get('village', '') }}" placeholder="Enter village" required>
+            </div>
+
+            <div class="form-group">
+                <label for="taluk">Taluk</label>
+                <input type="text" id="taluk" name="taluk" value="{{ land.get('taluk', '') }}" placeholder="Enter taluk" required>
+            </div>
+
+            <div class="form-group">
+                <label for="district">District</label>
+                <input type="text" id="district" name="district" value="{{ land.get('district', '') }}" placeholder="Enter district" required>
+            </div>
+
+            <div class="form-group">
+                <label for="owner_name">Property Owner Name</label>
+                <input type="text" id="owner_name" name="owner_name" value="{{ land.get('owner_name', '') }}" placeholder="Enter owner full name" required>
+            </div>
+
+            <div class="form-group">
+                <label for="contact_details">Contact Details</label>
+                <input type="text" id="contact_details" name="contact_details" value="{{ land.get('contact_details', '') }}" placeholder="Phone / Email" required>
+            </div>
+
+            <div class="form-group">
+                <label for="owner_user_id">Link to Registered Owner Account (Optional)</label>
+                <select id="owner_user_id" name="owner_user_id">
+                    <option value="">-- Not Linked --</option>
+                    {% for o in owners %}
+                        <option value="{{ o.id }}" {% if land.get('owner_user_id')|string == o.id|string %}selected{% endif %}>
+                            {{ o.full_name }} ({{ o.username }})
+                        </option>
+                    {% endfor %}
+                </select>
+                <div class="form-hint">Linking allows that Property Owner to view this case in their portal.</div>
+            </div>
+        </div>
+
+        <div class="action-row">
+            <button type="submit">{{ 'Update Land Record' if mode == 'edit' else 'Save Land Record' }}</button>
+            <a href="{{ url_for('lands.list_lands') }}" class="btn btn-secondary">Cancel</a>
+        </div>
+    </form>
+</div>
+{% endblock %}

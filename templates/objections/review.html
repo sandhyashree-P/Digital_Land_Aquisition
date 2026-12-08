@@ -1,0 +1,58 @@
+{% extends "base.html" %}
+
+{% block title %}Review Objection #{{ obj.id }} - Digital Land Acquisition System{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <h1>Review Objection #{{ obj.id }}</h1>
+    <p>Survey No: {{ obj.survey_number }} &mdash; {{ obj.project_name }}</p>
+</div>
+
+<div class="container">
+    <h2>Submitted Objection</h2>
+    <div class="detail-grid">
+        <div class="detail-item">
+            <div class="detail-label">Submitted By</div>
+            <div class="detail-value">{{ obj.submitted_by_name or obj.owner_name }}</div>
+        </div>
+        <div class="detail-item">
+            <div class="detail-label">Submission Date</div>
+            <div class="detail-value">{{ obj.submission_date }}</div>
+        </div>
+        <div class="detail-item">
+            <div class="detail-label">Location</div>
+            <div class="detail-value">{{ obj.village }}, {{ obj.district }}</div>
+        </div>
+    </div>
+
+    <div class="detail-item" style="margin-bottom: 20px;">
+        <div class="detail-label">Description</div>
+        <p>{{ obj.description }}</p>
+    </div>
+
+    <h2>Official Review Decision</h2>
+    <form method="POST">
+        <div class="form-group">
+            <label for="status">Objection Status</label>
+            <select id="status" name="status" required>
+                {% for s in statuses %}
+                    <option value="{{ s }}" {% if obj.status == s %}selected{% endif %}>{{ s }}</option>
+                {% endfor %}
+            </select>
+        </div>
+
+        <div class="form-group">
+            <label for="official_response">Official Response</label>
+            <textarea id="official_response"
+                      name="official_response"
+                      rows="4"
+                      placeholder="Enter official review notes, action taken, or resolution decision...">{{ obj.official_response or '' }}</textarea>
+        </div>
+
+        <div class="action-row">
+            <button type="submit">Save Review</button>
+            <a href="{{ url_for('objections.view_objection', objection_id=obj.id) }}" class="btn btn-secondary">Cancel</a>
+        </div>
+    </form>
+</div>
+{% endblock %}

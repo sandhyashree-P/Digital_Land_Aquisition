@@ -1,0 +1,82 @@
+{% extends "base.html" %}
+
+{% block title %}Update Case Stage {{ land.survey_number }} - Digital Land Acquisition System{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <h1>Update Case Status</h1>
+    <p>Survey No: {{ land.survey_number }} &mdash; {{ land.project_name }} (Owner: {{ land.owner_name }})</p>
+</div>
+
+<div class="container">
+    <h2>Current Progress</h2>
+
+    {% set current_idx = stages.index(land.case_status) if land.case_status in stages else 0 %}
+    <div class="stage-stepper">
+        {% for stage in stages %}
+            <div class="stage-step {% if loop.index0 < current_idx %}done{% elif loop.index0 == current_idx %}current{% endif %}">
+                {{ loop.index }}. {{ stage }}
+            </div>
+        {% endfor %}
+    </div>
+
+    <form method="POST">
+        <div class="form-group">
+            <label for="case_status">Select New Case Stage</label>
+            <select id="case_status" name="case_status" required>
+                {% for stage in stages %}
+                    <option value="{{ stage }}" {% if land.case_status == stage %}selected{% endif %}>
+                        {{ loop.index }}. {{ stage }}
+                    </option>
+                {% endfor %}
+            </select>
+        </div>
+
+        <div class="form-group">
+            <label for="remarks">Status Update Remarks</label>
+            <textarea id="remarks"
+                      name="remarks"
+                      rows="3"
+                      placeholder="Describe the action taken or reason for stage transition..."
+                      required></textarea>
+        </div>
+
+        <div class="action-row">
+            <button type="submit">Update Case Stage</button>
+            <a href="{{ url_for('lands.view_land', land_id=land.id) }}" class="btn btn-secondary">Cancel</a>
+        </div>
+    </form>
+</div>
+
+<div class="container">
+    <h2>Status Change History</h2>
+    <div class="table-responsive">
+        <table>
+            <thead>
+                <tr>
+                    <th>Date &amp; Time</th>
+                    <th>Previous Stage</th>
+                    <th>New Stage</th>
+                    <th>Remarks</th>
+                    <th>Updated By</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for h in history %}
+                <tr>
+                    <td>{{ h.changed_at }}</td>
+                    <td>{{ h.previous_status or '-' }}</td>
+                    <td><strong>{{ h.new_status }}</strong></td>
+                    <td>{{ h.remarks or '-' }}</td>
+                    <td>{{ h.updated_by_name or '-' }}</td>
+                </tr>
+                {% else %}
+                <tr>
+                    <td colspan="5">No status history recorded.</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endblock %}

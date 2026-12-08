@@ -1,0 +1,83 @@
+{% extends "base.html" %}
+
+{% block title %}Acquisition Projects - Digital Land Acquisition System{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <h1>Acquisition Projects</h1>
+    <p>
+        {% if session.get('role') == 'owner' %}
+            Public acquisition projects associated with your land parcels.
+        {% else %}
+            Public infrastructure projects requiring private land acquisition.
+        {% endif %}
+    </p>
+</div>
+
+<div class="container">
+    <div class="toolbar">
+        <h2 style="margin-bottom: 0;">Project Directory</h2>
+        {% if session.get('role') == 'official' %}
+            <a href="{{ url_for('projects.add_project') }}" class="btn">+ Add New Project</a>
+        {% endif %}
+    </div>
+
+    <form method="GET" action="{{ url_for('projects.list_projects') }}" class="search-form">
+        <input type="text" name="q" value="{{ search }}" placeholder="Search by project name, location, or description...">
+        <button type="submit">Search</button>
+        {% if search %}
+            <a href="{{ url_for('projects.list_projects') }}" class="btn btn-secondary">Clear</a>
+        {% endif %}
+    </form>
+
+    <div class="table-responsive">
+        <table>
+            <thead>
+                <tr>
+                    <th>ID</th>
+                    <th>Project Name</th>
+                    <th>Location</th>
+                    <th>Project Date</th>
+                    <th>Land Parcels</th>
+                    <th>Created By</th>
+                    <th>Actions</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for project in projects %}
+                <tr>
+                    <td>{{ project.id }}</td>
+                    <td><strong>{{ project.project_name }}</strong></td>
+                    <td>{{ project.location }}</td>
+                    <td>{{ project.project_date }}</td>
+                    <td>{{ project.land_count }}</td>
+                    <td>{{ project.created_by_name or '-' }}</td>
+                    <td>
+                        <div style="display: flex; gap: 6px; flex-wrap: wrap;">
+                            <a href="{{ url_for('projects.view_project', project_id=project.id) }}" class="btn btn-sm">View</a>
+                            {% if session.get('role') == 'official' %}
+                                <a href="{{ url_for('projects.edit_project', project_id=project.id) }}" class="btn btn-secondary btn-sm">Edit</a>
+                                <form method="POST"
+                                      action="{{ url_for('projects.delete_project', project_id=project.id) }}"
+                                      style="display:inline;"
+                                      onsubmit="return confirm('Delete project {{ project.project_name }}?');">
+                                    <button type="submit" class="btn btn-danger btn-sm">Delete</button>
+                                </form>
+                            {% endif %}
+                        </div>
+                    </td>
+                </tr>
+                {% else %}
+                <tr>
+                    <td colspan="7">No acquisition projects found.</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+
+    <div class="action-row">
+        <a href="{{ url_for('dashboard') }}" class="btn btn-secondary">Back to Dashboard</a>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,191 @@
+{% extends "base.html" %}
+
+{% block title %}Land Record #{{ land.id }} ({{ land.survey_number }}) - Digital Land Acquisition System{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <h1>Land Record #{{ land.id }} &mdash; {{ land.survey_number }}</h1>
+    <p>Project: {{ land.project_name }} ({{ land.project_location }})</p>
+</div>
+
+<div class="container">
+    <div class="toolbar">
+        <h2 style="margin-bottom: 0;">Parcel &amp; Owner Information</h2>
+        <div style="display: flex; gap: 8px; flex-wrap: wrap;">
+            {% if session.get('role') == 'official' %}
+                <a href="{{ url_for('lands.edit_land', land_id=land.id) }}" class="btn btn-secondary btn-sm">Edit Details</a>
+                <a href="{{ url_for('lands.verify_land', land_id=land.id) }}" class="btn btn-success btn-sm">Verify Land</a>
+                <a href="{{ url_for('cases.update_case_status', land_id=land.id) }}" class="btn btn-sm">Update Case Stage</a>
+                <a href="{{ url_for('compensation.manage_compensation', land_id=land.id) }}" class="btn btn-sm">Manage Compensation</a>
+            {% endif %}
+            <a href="{{ url_for('projects.view_project', project_id=land.project_id) }}" class="btn btn-secondary btn-sm">View Project</a>
+        </div>
+    </div>
+
+    {% set stages = ['Notification', 'Verification', 'Assessment', 'Compensation'] %}
+    {% set current_idx = stages.index(land.case_status) if land.case_status in stages else 0 %}
+    <div class="stage-stepper">
+        {% for stage in stages %}
+            <div class="stage-step {% if loop.index0 < current_idx %}done{% elif loop.index0 == current_idx %}current{% endif %}">
+                {{ loop.index }}. {{ stage }}
+            </div>
+        {% endfor %}
+    </div>
+
+    <div class="detail-grid">
+        <div class="detail-item">
+            <div class="detail-label">Survey Number</div>
+            <div class="detail-value">{{ land.survey_number }}</div>
+        </div>
+        <div class="detail-item">
+            <div class="detail-label">Land Area</div>
+            <div class="detail-value">{{ land.land_area }} {{ land.area_unit }}</div>
+        </div>
+        <div class="detail-item">
+            <div class="detail-label">Village / Taluk / District</div>
+            <div class="detail-value">{{ land.village }}, {{ land.taluk }}, {{ land.district }}</div>
+        </div>
+        <div class="detail-item">
+            <div class="detail-label">Property Owner</div>
+            <div class="detail-value">{{ land.owner_name }}</div>
+        </div>
+        <div class="detail-item">
+            <div class="detail-label">Contact Details</div>
+            <div class="detail-value">{{ land.contact_details }}</div>
+        </div>
+        <div class="detail-item">
+            <div class="detail-label">Portal Owner Account</div>
+            <div class="detail-value">{{ land.owner_username or 'Not linked' }}</div>
+        </div>
+        <div class="detail-item">
+            <div class="detail-label">Verification Status</div>
+            <div class="detail-value">
+                <span class="badge badge-{{ land.verification_status|lower }}">{{ land.verification_status }}</span>
+            </div>
+        </div>
+        <div class="detail-item">
+            <div class="detail-label">Current Case Stage</div>
+            <div class="detail-value">{{ land.case_status }}</div>
+        </div>
+    </div>
+
+    <div class="detail-item" style="margin-top: 12px;">
+        <div class="detail-label">Latest Verification Remarks</div>
+        <p>{{ land.verification_remarks or 'No verification remarks recorded yet.' }}</p>
+        {% if land.verified_by_name %}
+            <p class="form-hint">Reviewed by {{ land.verified_by_name }} on {{ land.verified_at }}</p>
+        {% endif %}
+    </div>
+</div>
+
+<div class="container">
+    <h2>Compensation Summary</h2>
+    {% if compensation %}
+        <div class="detail-grid">
+            <div class="detail-item">
+                <div class="detail-label">Estimated Compensation</div>
+                <div class="detail-value">{{ compensation.estimated_amount }}</div>
+            </div>
+            <div class="detail-item">
+                <div class="detail-label">Approved Compensation</div>
+                <div class="detail-value">{{ compensation.approved_amount if compensation.approved_amount is not none else 'Pending Approval' }}</div>
+            </div>
+            <div class="detail-item">
+                <div class="detail-label">Assessment Date</div>
+                <div class="detail-value">{{ compensation.assessment_date }}</div>
+            </div>
+            <div class="detail-item">
+                <div class="detail-label">Assessed By</div>
+                <div class="detail-value">{{ compensation.assessed_by_name or '-' }}</div>
+            </div>
+        </div>
+        {% if compensation.remarks %}
+            <p><strong>Remarks:</strong> {{ compensation.remarks }}</p>
+        {% endif %}
+    {% else %}
+        <p>No compensation assessment has been recorded for this parcel yet.</p>
+    {% endif %}
+</div>
+
+<div class="container">
+    <h2>Case Status History</h2>
+    <div class="table-responsive">
+        <table>
+            <thead>
+                <tr>
+                    <th>Date &amp; Time</th>
+                    <th>Previous Stage</th>
+                    <th>New Stage</th>
+                    <th>Remarks</th>
+                    <th>Updated By</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for h in history %}
+                <tr>
+                    <td>{{ h.changed_at }}</td>
+                    <td>{{ h.previous_status or '-' }}</td>
+                    <td><strong>{{ h.new_status }}</strong></td>
+                    <td>{{ h.remarks or '-' }}</td>
+                    <td>{{ h.updated_by_name or '-' }}</td>
+                </tr>
+                {% else %}
+                <tr>
+                    <td colspan="5">No status history recorded.</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+
+<div class="container">
+    <div class="toolbar">
+        <h2 style="margin-bottom: 0;">Objections ({{ objections|length }})</h2>
+        {% if session.get('role') == 'owner' %}
+            <a href="{{ url_for('objections.submit_objection', land_id=land.id) }}" class="btn btn-sm">+ Submit Objection</a>
+        {% endif %}
+    </div>
+    <div class="table-responsive">
+        <table>
+            <thead>
+                <tr>
+                    <th>Submitted Date</th>
+                    <th>Submitted By</th>
+                    <th>Description</th>
+                    <th>Status</th>
+                    <th>Official Response</th>
+                    <th>Actions</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for obj in objections %}
+                <tr>
+                    <td>{{ obj.submission_date }}</td>
+                    <td>{{ obj.submitted_by_name or '-' }}</td>
+                    <td>{{ obj.description }}</td>
+                    <td>
+                        <span class="badge badge-{{ obj.status|lower|replace(' ', '-') }}">{{ obj.status }}</span>
+                    </td>
+                    <td>{{ obj.official_response or 'Awaiting review' }}</td>
+                    <td>
+                        <a href="{{ url_for('objections.view_objection', objection_id=obj.id) }}" class="btn btn-sm">View</a>
+                        {% if session.get('role') == 'official' %}
+                            <a href="{{ url_for('objections.review_objection', objection_id=obj.id) }}" class="btn btn-secondary btn-sm">Review</a>
+                        {% endif %}
+                    </td>
+                </tr>
+                {% else %}
+                <tr>
+                    <td colspan="6">No objections submitted for this parcel.</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+
+    <div class="action-row">
+        <a href="{{ url_for('lands.list_lands') }}" class="btn btn-secondary">Back to Land Records</a>
+    </div>
+</div>
+{% endblock %}

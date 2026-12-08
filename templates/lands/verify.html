@@ -1,0 +1,58 @@
+{% extends "base.html" %}
+
+{% block title %}Verify Land {{ land.survey_number }} - Digital Land Acquisition System{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <h1>Land Verification Review</h1>
+    <p>Survey No: {{ land.survey_number }} &mdash; Project: {{ land.project_name }}</p>
+</div>
+
+<div class="container">
+    <h2>Parcel Summary</h2>
+    <div class="detail-grid">
+        <div class="detail-item">
+            <div class="detail-label">Owner Name</div>
+            <div class="detail-value">{{ land.owner_name }}</div>
+        </div>
+        <div class="detail-item">
+            <div class="detail-label">Contact</div>
+            <div class="detail-value">{{ land.contact_details }}</div>
+        </div>
+        <div class="detail-item">
+            <div class="detail-label">Area</div>
+            <div class="detail-value">{{ land.land_area }} {{ land.area_unit }}</div>
+        </div>
+        <div class="detail-item">
+            <div class="detail-label">Location</div>
+            <div class="detail-value">{{ land.village }}, {{ land.taluk }}, {{ land.district }}</div>
+        </div>
+    </div>
+
+    <h2 style="margin-top: 22px;">Update Verification Status</h2>
+    <form method="POST">
+        <div class="form-group">
+            <label for="verification_status">Verification Status</label>
+            <select id="verification_status" name="verification_status" required>
+                {% for s in statuses %}
+                    <option value="{{ s }}" {% if land.verification_status == s %}selected{% endif %}>{{ s }}</option>
+                {% endfor %}
+            </select>
+        </div>
+
+        <div class="form-group">
+            <label for="verification_remarks">Verification Remarks</label>
+            <textarea id="verification_remarks"
+                      name="verification_remarks"
+                      rows="4"
+                      placeholder="Enter field inspection notes, boundary checks, or rejection reasons...">{{ land.verification_remarks or '' }}</textarea>
+            <div class="form-hint">Remarks are required when marking a record as Verified or Rejected.</div>
+        </div>
+
+        <div class="action-row">
+            <button type="submit" class="btn btn-success">Save Verification Decision</button>
+            <a href="{{ url_for('lands.view_land', land_id=land.id) }}" class="btn btn-secondary">Cancel</a>
+        </div>
+    </form>
+</div>
+{% endblock %}

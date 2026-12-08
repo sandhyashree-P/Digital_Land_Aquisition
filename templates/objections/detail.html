@@ -1,0 +1,68 @@
+{% extends "base.html" %}
+
+{% block title %}Objection #{{ obj.id }} - Digital Land Acquisition System{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <h1>Objection #{{ obj.id }} &mdash; {{ obj.survey_number }}</h1>
+    <p>Project: {{ obj.project_name }}</p>
+</div>
+
+<div class="container">
+    <div class="toolbar">
+        <h2 style="margin-bottom: 0;">Objection Details</h2>
+        <div style="display: flex; gap: 8px; flex-wrap: wrap;">
+            {% if session.get('role') == 'official' %}
+                <a href="{{ url_for('objections.review_objection', objection_id=obj.id) }}" class="btn btn-sm">Review &amp; Respond</a>
+            {% endif %}
+            <a href="{{ url_for('lands.view_land', land_id=obj.land_record_id) }}" class="btn btn-secondary btn-sm">View Land Record</a>
+        </div>
+    </div>
+
+    <div class="detail-grid">
+        <div class="detail-item">
+            <div class="detail-label">Survey Number</div>
+            <div class="detail-value">{{ obj.survey_number }}</div>
+        </div>
+        <div class="detail-item">
+            <div class="detail-label">Location</div>
+            <div class="detail-value">{{ obj.village }}, {{ obj.taluk }}, {{ obj.district }}</div>
+        </div>
+        <div class="detail-item">
+            <div class="detail-label">Submitted By</div>
+            <div class="detail-value">{{ obj.submitted_by_name or obj.owner_name }}</div>
+        </div>
+        <div class="detail-item">
+            <div class="detail-label">Submission Date</div>
+            <div class="detail-value">{{ obj.submission_date }}</div>
+        </div>
+        <div class="detail-item">
+            <div class="detail-label">Status</div>
+            <div class="detail-value">
+                <span class="badge badge-{{ obj.status|lower|replace(' ', '-') }}">{{ obj.status }}</span>
+            </div>
+        </div>
+        <div class="detail-item">
+            <div class="detail-label">Reviewed By</div>
+            <div class="detail-value">{{ obj.reviewed_by_name or 'Pending Review' }}</div>
+        </div>
+    </div>
+
+    <div class="detail-item" style="margin-bottom: 14px;">
+        <div class="detail-label">Objection Description</div>
+        <p>{{ obj.description }}</p>
+    </div>
+
+    <div class="detail-item">
+        <div class="detail-label">Official Response</div>
+        <p>{{ obj.official_response or 'No official response has been posted yet.' }}</p>
+        {% if obj.reviewed_at %}
+            <p class="form-hint">Updated on {{ obj.reviewed_at }}</p>
+        {% endif %}
+    </div>
+
+    <div class="action-row">
+        <a href="{{ url_for('objections.list_objections') }}" class="btn btn-secondary">Back to Objections</a>
+    </div>
+</div>
+{% endblock %}
